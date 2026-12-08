@@ -37,13 +37,7 @@ async function loadSignedInUser(sb: SupabaseClient, authUser: User): Promise<Swe
   // First sign-in on this browser: adopt the old guest row (keeps its name and coins).
   const guestId = legacyGuestRowId()
   if (guestId) {
-    const claimed = await sb
-      .from("sweeper_users")
-      .update({ auth_user_id: authUser.id })
-      .eq("id", guestId)
-      .is("auth_user_id", null)
-      .select()
-      .maybeSingle()
+    const claimed = await sb.rpc("claim_guest", { p_guest_id: guestId }).maybeSingle<SweeperUser>()
     if (claimed.data) return claimed.data
   }
 
@@ -57,16 +51,8 @@ async function loadSignedInUser(sb: SupabaseClient, authUser: User): Promise<Swe
   return created.data
 }
 
-async function loadGuest(sb: SupabaseClient | null): Promise<SweeperUser> {
-  const guestId = sb ? legacyGuestRowId() : null
-  if (sb && guestId) {
-    // Keep the name/emoji an old guest already had. No new rows are created for guests.
-    const row = await sb.from("sweeper_users").select("*").eq("id", guestId).is("auth_user_id", null).maybeSingle()
-    if (row.data) {
-      localStorage.setItem(GUEST_ROW_KEY, row.data.id)
-      return { ...row.data, coin_count: 0 }
-    }
-  }
+// Guests live only in this browser; the database is for signed-in players.
+function loadGuest(): SweeperUser {
   return { id: null, coin_count: 0, ...readGuestProfile() }
 }
 
@@ -83,7 +69,7 @@ export function useSweeperUser() {
       setUser(await loadSignedInUser(sb, session.user))
     } else {
       setIsAuthenticated(false)
-      setUser(await loadGuest(sb))
+      setUser(loadGuest())
     }
   }, [sb])
 
@@ -127,20 +113,13 @@ export function useSweeperUser() {
     [sb, isAuthenticated, userId],
   )
 
-  /** Called once per win. Only signed-in players earn coins, as the UI says. */
+  /** Called once per win. Only signed-in players earn coins; the server decides the total. */
   const recordWin = useCallback(
     async (seed: string, time: number, coins: number) => {
       if (!sb || !isAuthenticated || !userId) return
-      const current = await sb.from("sweeper_users").select("coin_count").eq("id", userId).maybeSingle()
-      if (current.error || !current.data) return console.error("Could not read coins", current.error)
-      const total = current.data.coin_count + coins
-      const [update, history] = await Promise.all([
-        sb.from("sweeper_users").update({ coin_count: total }).eq("id", userId),
-        sb.from("game_history").insert({ user_id: userId, seed, time }),
-      ])
-      if (update.error) console.error("Could not save coins", update.error)
-      else setUser((u) => (u ? { ...u, coin_count: total } : u))
-      if (history.error) console.error("Could not save game", history.error)
+      const { data, error } = await sb.rpc("record_win", { p_seed: seed, p_time: time, p_coins: coins })
+      if (error) return console.error("Could not save win", error)
+      if (typeof data === "number") setUser((u) => (u ? { ...u, coin_count: data } : u))
     },
     [sb, isAuthenticated, userId],
   )
