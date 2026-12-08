@@ -1,5 +1,31 @@
 # Minesweeper 2000
 
-Source for [minesweeper2000.com](https://www.minesweeper2000.com).
+Source for [minesweeper2000.com](https://www.minesweeper2000.com): a 9×9, 10-mine Minesweeper where clicking a mine costs **+10 seconds** instead of ending the game, and every board is a shareable link.
 
-This first commit is a snapshot of the code that is live on Vercel (project `sweeper2000`, built from v0 in January 2025). It was reconstructed from the deployment's source files, with long inline-style blocks condensed. The game logic is as deployed, known bugs included. The shadcn `components/ui/*` files (unused by the game) and `public/` placeholders are left out.
+## Run it
+
+```bash
+npm install
+cp .env.example .env.local   # optional: Supabase keys for accounts and coins
+npm run dev                  # http://localhost:3000
+npm test                     # game engine tests
+npm run lint && npm run typecheck && npm run build
+```
+
+Without Supabase keys the game works fully offline as a guest; accounts and coins simply turn off.
+
+## How it works
+
+- `lib/game.ts` is the whole rules engine: pure functions, no React, unit-tested in `lib/game.test.ts`.
+- URLs encode the board: `/<rows><cols><mines><two chars per mine>[T<seconds>]`, all base62. Example: `/99A030C0D0G0K0S0W0Z0r12`. A `T…` suffix is a challenge time. Links from v1 still work.
+- `components/Minesweeper.tsx` holds game state; moves return a new state plus events (sound, win), and side effects run once per move.
+- `hooks/useSweeperUser.ts` handles the guest profile (stored in the browser), Google sign-in and coins via Supabase (`sweeper_users`, `game_history`).
+
+## Controls
+
+| Action | Mouse | Touch | Keyboard |
+| --- | --- | --- | --- |
+| Reveal | Left click | Tap | Enter / Space |
+| Flag | Right click or hold | Long-press | F |
+| Chord (open around a satisfied number) | Click the number | Tap the number | Enter on the number |
+| Move | | | Arrow keys |

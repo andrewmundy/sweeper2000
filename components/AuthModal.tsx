@@ -1,81 +1,108 @@
-import type React from "react"
-import { useState } from "react"
-import Auth from "./Auth"
-import type { SweeperUser } from "@supabase/supabase-js"
-import { generateSillyName } from "../utils/guestUtils"
+"use client"
 
-interface AuthModalProps {
-  showAuth: boolean
-  handleCloseAuth: () => void
-  isAuthenticated: boolean
+import { useEffect, useRef, useState } from "react"
+import { EMOJIS, randomEmoji, sillyName } from "@/lib/guest"
+import type { SweeperUser } from "@/hooks/useSweeperUser"
+import { winButton } from "./styles"
+
+type Props = {
+  open: boolean
+  onClose: () => void
   user: SweeperUser | null
-  handleLogout: () => void
-  onGuestLogin: (name: string, icon: string) => void
-  onUserUpdate: (newUsername: string, newEmoji: string) => void
+  isAuthenticated: boolean
+  accountsEnabled: boolean
+  onGoogle: () => Promise<void>
+  onSignOut: () => Promise<void>
+  onSave: (username: string, emoji: string) => Promise<void>
 }
 
-const EMOJIS = ["😀", "😎", "🤠", "🤓", "🥳", "😺", "🐵", "🦄", "🐼", "🐨", "🦥", "🦙"]
-const bevel = {
-  backgroundColor: "#c0c0c0",
-  border: "outset 2px #fff",
-  boxShadow: "inset -1px -1px #0a0a0a, inset 1px 1px #fff, inset -2px -2px grey, inset 2px 2px #dfdfdf",
-  cursor: "pointer",
-}
+export function AuthModal({ open, onClose, user, isAuthenticated, accountsEnabled, onGoogle, onSignOut, onSave }: Props) {
+  const ref = useRef<HTMLDialogElement>(null)
+  const [name, setName] = useState("")
+  const [emoji, setEmoji] = useState("")
+  const [error, setError] = useState("")
+  const [busy, setBusy] = useState(false)
 
-export function AuthModal({ showAuth, handleCloseAuth, isAuthenticated, user, handleLogout, onGuestLogin, onUserUpdate }: AuthModalProps) {
-  const [newUsername, setNewUsername] = useState(user?.username || "")
-  const [newEmoji, setNewEmoji] = useState(user?.emoji || "")
+  // Native <dialog>: focus trap, Esc to close and a backdrop for free.
+  useEffect(() => {
+    const d = ref.current
+    if (!d) return
+    if (open && !d.open) {
+      setName(user?.username ?? "") // v1 kept stale values from the first render
+      setEmoji(user?.emoji ?? "")
+      setError("")
+      d.showModal()
+    } else if (!open && d.open) d.close()
+  }, [open, user])
 
-  const handleRandomize = () => {
-    setNewUsername(generateSillyName())
-    setNewEmoji(EMOJIS[Math.floor(Math.random() * 12)])
+  const google = async () => {
+    setBusy(true)
+    try {
+      await onGoogle()
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Sign-in failed")
+      setBusy(false)
+    }
   }
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    onUserUpdate(newUsername, newEmoji)
-    handleCloseAuth()
-  }
-
-  if (!showAuth) return null
 
   return (
-    <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "rgba(0, 0, 0, 0.5)", display: "flex", justifyContent: "center", alignItems: "center", zIndex: 1000 }}>
-      <div style={{ backgroundColor: "#c0c0c0", border: "outset 3px #ffffff", padding: "2px", maxWidth: "300px", width: "90%", maxHeight: "90vh", overflow: "auto", fontFamily: '"MS Sans Serif", Arial, sans-serif' }}>
-        <div style={{ backgroundColor: "#000080", color: "white", fontWeight: "bold", padding: "3px 2px 3px 3px", display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "2px" }}>
-          <span>{isAuthenticated ? "Account" : "Login / Sign Up"}</span>
-          <button onClick={handleCloseAuth} style={{ ...bevel, width: "16px", height: "14px", padding: 0, fontSize: "10px", fontWeight: "bold" }}>X</button>
-        </div>
-        <div style={{ padding: "10px" }}>
-          {isAuthenticated ? (
-            <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "10px" }}>
-              <form onSubmit={handleSubmit} style={{ width: "100%" }}>
-                <div style={{ marginBottom: "10px" }}>
-                  <label htmlFor="username" style={{ display: "block", marginBottom: "5px" }}>Username:</label>
-                  <input type="text" id="username" value={newUsername} onChange={(e) => setNewUsername(e.target.value)} placeholder={user?.username || "Enter username"} style={{ width: "100%", padding: "5px", border: "inset 2px #fff" }} />
-                </div>
-                <div style={{ marginBottom: "10px" }}>
-                  <label htmlFor="emoji" style={{ display: "block", marginBottom: "5px" }}>Emoji:</label>
-                  <div style={{ display: "flex", flexWrap: "wrap", gap: "5px" }}>
-                    {EMOJIS.map((emoji) => (
-                      <button key={emoji} onClick={() => setNewEmoji(emoji)} style={{ ...bevel, fontSize: "24px", width: "40px", height: "40px", backgroundColor: newEmoji === emoji ? "#add8e6" : "#c0c0c0" }}>
-                        {emoji}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "10px" }}>
-                  <button type="button" onClick={handleRandomize} style={{ ...bevel, padding: "5px 10px" }}>Randomize</button>
-                  <button type="submit" style={{ ...bevel, padding: "5px 10px" }}>Update Profile</button>
-                </div>
-              </form>
-              <button onClick={handleLogout} style={{ ...bevel, padding: "8px 16px", fontSize: "14px", width: "100%" }}>Log out</button>
-            </div>
-          ) : (
-            <Auth onClose={handleCloseAuth} onGuestLogin={onGuestLogin} />
-          )}
-        </div>
+    <dialog
+      ref={ref}
+      onClose={onClose}
+      aria-labelledby="profile-title"
+      style={{ padding: 2, border: "3px outset #fff", backgroundColor: "#c0c0c0", width: "min(320px, 90vw)" }}
+    >
+      <div style={{ backgroundColor: "#000080", color: "#fff", fontWeight: "bold", padding: "3px 4px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+        <span id="profile-title">{isAuthenticated ? "Account" : "Player"}</span>
+        <button type="button" onClick={onClose} aria-label="Close" style={{ ...winButton, padding: "0 5px", fontSize: 11 }}>
+          X
+        </button>
       </div>
-    </div>
+      <form
+        style={{ padding: 10, display: "grid", gap: 10 }}
+        onSubmit={async (e) => {
+          e.preventDefault()
+          await onSave(name, emoji)
+          onClose()
+        }}
+      >
+        <label style={{ display: "grid", gap: 4 }}>
+          Name
+          <input value={name} maxLength={32} onChange={(e) => setName(e.target.value)} style={{ padding: 5, border: "2px inset #fff", fontFamily: "inherit" }} />
+        </label>
+        <fieldset style={{ border: "none", padding: 0, margin: 0 }}>
+          <legend style={{ marginBottom: 4 }}>Emoji</legend>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 5 }}>
+            {EMOJIS.map((e) => (
+              <button key={e} type="button" aria-pressed={emoji === e} onClick={() => setEmoji(e)} style={{ ...winButton, fontSize: 22, width: 40, height: 40, padding: 0, backgroundColor: emoji === e ? "#add8e6" : "#c0c0c0" }}>
+                {e}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+        <div style={{ display: "flex", justifyContent: "space-between" }}>
+          <button type="button" style={winButton} onClick={() => { setName(sillyName()); setEmoji(randomEmoji()) }}>
+            Randomize
+          </button>
+          <button type="submit" style={winButton}>
+            Save
+          </button>
+        </div>
+        {accountsEnabled &&
+          (isAuthenticated ? (
+            <button type="button" style={winButton} onClick={async () => { await onSignOut(); onClose() }}>
+              Log out
+            </button>
+          ) : (
+            <>
+              <button type="button" style={winButton} disabled={busy} onClick={google}>
+                {busy ? "Redirecting…" : "Sign in with Google to collect coins"}
+              </button>
+              <small>Guests can play and share challenges. Sign in to keep coins.</small>
+            </>
+          ))}
+        {error && <p role="alert" style={{ color: "#800000", margin: 0 }}>{error}</p>}
+      </form>
+    </dialog>
   )
 }

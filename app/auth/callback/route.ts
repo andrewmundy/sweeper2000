@@ -1,17 +1,15 @@
-import { createRouteHandlerClient } from '@supabase/auth-helpers-nextjs'
-import { cookies } from 'next/headers'
-import { NextResponse } from 'next/server'
+import { NextResponse, type NextRequest } from "next/server"
+import { createServerSupabase } from "@/lib/supabase/server"
 
-export async function GET(request: Request) {
-  const requestUrl = new URL(request.url)
-  const code = requestUrl.searchParams.get('code')
+export async function GET(request: NextRequest) {
+  const { searchParams, origin } = request.nextUrl
+  const code = searchParams.get("code")
+  // Only allow same-site relative paths, so this can't become an open redirect.
+  const next = searchParams.get("next") ?? "/"
+  const safeNext = next.startsWith("/") && !next.startsWith("//") ? next : "/"
 
-  if (code) {
-    const supabase = createRouteHandlerClient({ cookies })
-    await supabase.auth.exchangeCodeForSession(code)
-  }
+  const supabase = await createServerSupabase()
+  if (code && supabase) await supabase.auth.exchangeCodeForSession(code)
 
-  // URL to redirect to after sign in process completes
-  return NextResponse.redirect(requestUrl.origin)
+  return NextResponse.redirect(new URL(safeNext, origin))
 }
-
