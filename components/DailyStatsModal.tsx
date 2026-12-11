@@ -135,11 +135,11 @@ export function DailyStatsModal({ open, onClose, date, results, isAuthenticated,
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
           {rolledOver ? (
             <button type="button" style={winButton} onClick={() => window.location.reload()}>
-              New puzzle ready!
+              New sweep ready!
             </button>
           ) : (
             <div style={{ fontSize: 12 }}>
-              Next puzzle
+              Next sweep
               <div style={{ fontSize: 20, fontWeight: 700 }}>{now === null ? "--:--:--" : countdown(msUntilNextPuzzle(now))}</div>
             </div>
           )}
