@@ -164,14 +164,24 @@ export function mergeResults(primary: DailyResult[], secondary: DailyResult[]): 
   return [...byDate.values()].sort((a, b) => b.date.localeCompare(a.date))
 }
 
-export function shareText(result: DailyResult, streak: number, url: string): string {
-  const mines = result.minesHit === 0 ? "💣 no mines hit" : `💥 ${result.minesHit} mine${result.minesHit > 1 ? "s" : ""} hit`
-  return [
-    `Minesweeper2000 Daily #${puzzleNumber(result.date)}`,
-    `⏱️ ${result.time}s  ${mines}`,
-    streak > 1 ? `🔥 ${streak} day streak` : null,
-    url,
-  ]
-    .filter(Boolean)
-    .join("\n")
+/** Shared result: just a link. The preview image (og:image) shows the time. */
+export function shareUrl(origin: string, result: DailyResult, streak: number): string {
+  const q = new URLSearchParams({ d: result.date, t: String(result.time) })
+  if (streak > 1) q.set("s", String(streak))
+  return `${origin}/?${q}`
+}
+
+export type SharedResult = DailyResult & { streak: number }
+
+/** Read a shared result from a link's query string; null if anything is off. */
+export function parseShared(params: Record<string, string | string[] | undefined>): SharedResult | null {
+  const one = (k: string) => (typeof params[k] === "string" ? (params[k] as string) : "")
+  const int = (k: string, max: number) => {
+    const v = one(k)
+    return /^\d{1,4}$/.test(v) && Number(v) <= max ? Number(v) : null
+  }
+  const date = one("d")
+  const time = int("t", 999)
+  if (!isDailyDate(date) || puzzleNumber(date) < 1 || time === null) return null
+  return { date, time, minesHit: int("m", 10) ?? 0, streak: int("s", 9999) ?? 0 }
 }

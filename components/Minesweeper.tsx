@@ -22,7 +22,7 @@ import {
 import { sounds } from "@/lib/sounds"
 import { takeSnapshot } from "@/lib/snapshot"
 import { useSweeperUser } from "@/hooks/useSweeperUser"
-import { computeStats, dailyDate, formatDailyDate, puzzleNumber, shareText, type DailyResult } from "@/lib/daily"
+import { computeStats, dailyDate, formatDailyDate, puzzleNumber, shareUrl, type DailyResult } from "@/lib/daily"
 import { loadDailyGame, saveDailyGame, useDailyResults } from "@/hooks/useDailyResults"
 import { AuthModal } from "./AuthModal"
 import { DailyStatsModal } from "./DailyStatsModal"
@@ -149,17 +149,17 @@ export default function Minesweeper({ boardSeed, minePositions, challengeTime, d
   const shareDaily = async () => {
     if (!daily || !todaysResult) return
     const streak = computeStats(dailyResults.results, dailyDate()).currentStreak
-    const text = shareText(todaysResult, streak, window.location.origin)
-    await shareOrCopy(text, null, "Result copied!")
+    // Just the link: its preview image shows the board and the time.
+    await shareOrCopy(null, shareUrl(window.location.origin, todaysResult, streak), "Link copied!")
   }
 
-  const shareOrCopy = async (text: string, url: string | null, copied: string) => {
+  const shareOrCopy = async (text: string | null, url: string, copied: string) => {
     try {
       if (navigator.share && matchMedia("(pointer: coarse)").matches) {
-        await navigator.share(url ? { title: "Minesweeper2000", text, url } : { text })
+        await navigator.share(text ? { title: "Minesweeper2000", text, url } : { url })
         return
       }
-      await navigator.clipboard.writeText(url ?? text)
+      await navigator.clipboard.writeText(url)
       flash(copied)
     } catch (err) {
       if ((err as Error)?.name !== "AbortError") flash("Couldn't copy link")
@@ -276,7 +276,7 @@ export default function Minesweeper({ boardSeed, minePositions, challengeTime, d
               {daily
                 ? `Daily #${puzzleNumber(daily)} cleared in ${time}s!`
                 : beat === null
-                ? `You cleared it in ${time}s${game.minesHit ? ` (${game.minesHit} mine${game.minesHit > 1 ? "s" : ""} hit)` : ""}!`
+                ? `You cleared it in ${time}s!`
                 : beat
                   ? `You beat the challenge time of ${challengeTime}s!`
                   : `You didn't beat ${challengeTime}s this time.`}

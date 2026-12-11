@@ -85,7 +85,6 @@ export function DailyStatsModal({ open, onClose, date, results, isAuthenticated,
         {mine && (
           <div style={{ ...sunken, backgroundColor: "#fff", padding: 8, textAlign: "center" }}>
             <div style={{ fontSize: 30, fontWeight: 700 }}>{mine.time}s</div>
-            <div style={{ fontSize: 13 }}>{mine.minesHit === 0 ? "No mines hit" : `💥 ${mine.minesHit} mine${mine.minesHit > 1 ? "s" : ""} hit`}</div>
           </div>
         )}
 
@@ -127,9 +126,7 @@ export function DailyStatsModal({ open, onClose, date, results, isAuthenticated,
               {results.slice(0, 60).map((r) => (
                 <li key={r.date} style={{ display: "flex", justifyContent: "space-between", padding: "2px 4px" }}>
                   <span>#{puzzleNumber(r.date)}</span>
-                  <span>
-                    {r.time}s{r.minesHit ? ` 💥${r.minesHit}` : ""}
-                  </span>
+                  <span>{r.time}s</span>
                 </li>
               ))}
             </ol>

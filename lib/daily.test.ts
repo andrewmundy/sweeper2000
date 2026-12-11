@@ -10,7 +10,8 @@ import {
   mergeResults,
   msUntilNextPuzzle,
   puzzleNumber,
-  shareText,
+  parseShared,
+  shareUrl,
 } from "./daily"
 
 describe("daily dates", () => {
@@ -93,9 +94,18 @@ describe("stats", () => {
     expect(merged).toEqual([r("2026-12-02", 40), r("2026-12-01", 50)])
   })
 
-  it("writes a spoiler-free share text", () => {
-    expect(shareText(r("2026-12-12", 48, 1), 3, "https://www.minesweeper2000.com")).toBe(
-      "Minesweeper2000 Daily #2\n⏱️ 48s  💥 1 mine hit\n🔥 3 day streak\nhttps://www.minesweeper2000.com",
-    )
+  it("shares a link that round-trips", () => {
+    const url = shareUrl("https://www.minesweeper2000.com", r("2026-12-12", 48, 1), 3)
+    expect(url).toBe("https://www.minesweeper2000.com/?d=2026-12-12&t=48&s=3")
+    const params = Object.fromEntries(new URL(url).searchParams)
+    expect(parseShared(params)).toEqual({ date: "2026-12-12", time: 48, minesHit: 0, streak: 3 })
+  })
+
+  it("ignores bad shared links", () => {
+    expect(parseShared({})).toBeNull()
+    expect(parseShared({ d: "2026-12-12", t: "abc" })).toBeNull()
+    expect(parseShared({ d: "2026-02-30", t: "5" })).toBeNull()
+    expect(parseShared({ d: "2020-01-01", t: "5" })).toBeNull()
+    expect(parseShared({ d: "2026-12-12", t: "5000" })).toBeNull()
   })
 })
