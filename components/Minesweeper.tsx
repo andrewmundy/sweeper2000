@@ -22,6 +22,7 @@ import {
 import { sounds } from "@/lib/sounds"
 import { takeSnapshot } from "@/lib/snapshot"
 import { useSweeperUser } from "@/hooks/useSweeperUser"
+import { readDesktop } from "@/lib/desktop"
 import { computeStats, dailyDate, formatDailyDate, shareUrl, type DailyResult } from "@/lib/daily"
 import { loadDailyGame, saveDailyGame, useDailyResults } from "@/hooks/useDailyResults"
 import { AuthModal } from "./AuthModal"
@@ -149,7 +150,7 @@ export default function Minesweeper({ boardSeed, minePositions, challengeTime, d
     if (!daily || !todaysResult) return
     const streak = computeStats(dailyResults.results, dailyDate()).currentStreak
     // Just the link: its preview image shows the board and the time.
-    await shareOrCopy(null, shareUrl(window.location.origin, todaysResult, streak), "Link copied!")
+    await shareOrCopy(null, shareUrl(window.location.origin, todaysResult, streak, readDesktop()), "Link copied!")
   }
 
   const shareOrCopy = async (text: string | null, url: string, copied: string) => {

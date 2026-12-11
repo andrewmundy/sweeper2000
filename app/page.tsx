@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import Minesweeper from "@/components/Minesweeper"
-import { dailyDate, dailyMinePositions, dailySeed, parseShared } from "@/lib/daily"
+import { dailyDate, dailyMinePositions, dailySeed, parseShared, sharedQuery } from "@/lib/daily"
 
 // The home page is today's daily puzzle. Render per request so the board flips at midnight Pacific.
 export const dynamic = "force-dynamic"
@@ -15,7 +15,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
     ? "Can you sweep today's board faster?"
     : "One new Minesweeper board a day, the same for everyone. How fast can you sweep it?"
   const images = shared
-    ? [{ url: `/og/daily?${new URLSearchParams({ d: shared.date, t: String(shared.time), s: String(shared.streak) })}`, width: 1200, height: 630, alt: `Daily cleared in ${shared.time}s` }]
+    ? [{ url: `/og/daily?${sharedQuery(shared)}`, width: 1200, height: 630, alt: `Daily cleared in ${shared.time}s` }]
     : undefined
   return {
     title,

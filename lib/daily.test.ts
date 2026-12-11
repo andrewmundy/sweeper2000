@@ -98,7 +98,16 @@ describe("stats", () => {
     const url = shareUrl("https://www.minesweeper2000.com", r("2026-12-12", 48, 1), 3)
     expect(url).toBe("https://www.minesweeper2000.com/?d=2026-12-12&t=48&s=3")
     const params = Object.fromEntries(new URL(url).searchParams)
-    expect(parseShared(params)).toEqual({ date: "2026-12-12", time: 48, minesHit: 0, streak: 3 })
+    expect(parseShared(params)).toEqual({ date: "2026-12-12", time: 48, minesHit: 0, streak: 3, desktop: { color: "#008080", wallpaper: "none" } })
+  })
+
+  it("carries the sharer's background for the preview only", () => {
+    const url = shareUrl("https://x.test", r("2026-12-12", 48), 0, { color: "#000080", wallpaper: "stars" })
+    expect(url).toBe("https://x.test/?d=2026-12-12&t=48&bg=000080&wp=stars")
+    const parsed = parseShared(Object.fromEntries(new URL(url).searchParams))
+    expect(parsed?.desktop).toEqual({ color: "#000080", wallpaper: "stars" })
+    // Junk falls back to the default teal.
+    expect(parseShared({ d: "2026-12-12", t: "5", bg: "zzz", wp: "nope" })?.desktop).toEqual({ color: "#008080", wallpaper: "none" })
   })
 
   it("ignores bad shared links", () => {

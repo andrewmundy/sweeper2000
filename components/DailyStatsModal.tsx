@@ -10,7 +10,7 @@ import {
   msUntilNextPuzzle,
   type DailyResult,
 } from "@/lib/daily"
-import { sunken, winButton } from "./styles"
+import { sunken, winButton, closeOnBackdrop } from "./styles"
 
 type Props = {
   open: boolean
@@ -70,6 +70,7 @@ export function DailyStatsModal({ open, onClose, date, results, isAuthenticated,
     <dialog
       ref={ref}
       onClose={onClose}
+        onClick={closeOnBackdrop}
       aria-labelledby="daily-stats-title"
       style={{ padding: 2, border: "3px outset #fff", backgroundColor: "#c0c0c0", width: "min(320px, 92vw)" }}
     >
