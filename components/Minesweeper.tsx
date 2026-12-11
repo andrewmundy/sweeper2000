@@ -61,12 +61,11 @@ export default function Minesweeper({ boardSeed, minePositions, challengeTime, d
   const toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
   const recordWin = account.recordWin
   const recordDailyResult = dailyResults.record
-  const restored = useRef(false)
-
   // Daily: pick up where this browser left off, or show a finish from another device.
+  // Runs again whenever results change (e.g. server history arriving after sign-in)
+  // until the board has been touched or restored.
   useEffect(() => {
-    if (!daily || restored.current || !dailyResults.loaded) return
-    restored.current = true
+    if (!daily || !dailyResults.loaded || gameRef.current.status !== "ready") return
     const saved = loadDailyGame(daily)
     const done = dailyResults.results.find((r) => r.date === daily)
     const state = saved?.status === "won" || !done ? saved : solvedState(minePositions, done.time, done.minesHit)
