@@ -22,7 +22,7 @@ import {
 import { sounds } from "@/lib/sounds"
 import { takeSnapshot } from "@/lib/snapshot"
 import { useSweeperUser } from "@/hooks/useSweeperUser"
-import { computeStats, dailyDate, formatDailyDate, puzzleNumber, shareUrl, type DailyResult } from "@/lib/daily"
+import { computeStats, dailyDate, formatDailyDate, shareUrl, type DailyResult } from "@/lib/daily"
 import { loadDailyGame, saveDailyGame, useDailyResults } from "@/hooks/useDailyResults"
 import { AuthModal } from "./AuthModal"
 import { DailyStatsModal } from "./DailyStatsModal"
@@ -234,7 +234,7 @@ export default function Minesweeper({ boardSeed, minePositions, challengeTime, d
             </nav>
             {daily ? (
               <span title={formatDailyDate(daily)} style={{ fontSize: 14, whiteSpace: "nowrap" }}>
-                <b>#{puzzleNumber(daily)}</b> · {formatDailyDate(daily).replace(/, \d{4}$/, "")}
+                {formatDailyDate(daily).replace(/, \d{4}$/, "")}
               </span>
             ) : challengeTime !== null && !won ? (
               <div style={{ ...sunken, padding: "6px 12px", fontSize: 14 }}>Beat {challengeTime}s</div>
@@ -273,7 +273,7 @@ export default function Minesweeper({ boardSeed, minePositions, challengeTime, d
           >
             <span style={{ flex: 1, textAlign: "center" }}>
               {daily
-                ? `Daily #${puzzleNumber(daily)} cleared in ${time}s!`
+                ? `Daily cleared in ${time}s!`
                 : beat === null
                 ? `You cleared it in ${time}s!`
                 : beat

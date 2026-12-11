@@ -8,7 +8,6 @@ import {
   dailyDate,
   formatDailyDate,
   msUntilNextPuzzle,
-  puzzleNumber,
   type DailyResult,
 } from "@/lib/daily"
 import { sunken, winButton } from "./styles"
@@ -75,7 +74,7 @@ export function DailyStatsModal({ open, onClose, date, results, isAuthenticated,
       style={{ padding: 2, border: "3px outset #fff", backgroundColor: "#c0c0c0", width: "min(320px, 92vw)" }}
     >
       <div style={{ backgroundColor: "#000080", color: "#fff", fontWeight: "bold", padding: "3px 4px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <span id="daily-stats-title">Daily #{puzzleNumber(date)} · {formatDailyDate(date).replace(/, \d{4}$/, "")}</span>
+        <span id="daily-stats-title">Daily · {formatDailyDate(date).replace(/, \d{4}$/, "")}</span>
         <button type="button" onClick={onClose} aria-label="Close" style={{ ...winButton, padding: "0 5px", fontSize: 11 }}>
           X
         </button>
@@ -125,7 +124,7 @@ export function DailyStatsModal({ open, onClose, date, results, isAuthenticated,
             <ol style={{ ...sunken, backgroundColor: "#fff", listStyle: "none", margin: "6px 0 0", padding: 4, maxHeight: 140, overflowY: "auto", fontSize: 13 }}>
               {results.slice(0, 60).map((r) => (
                 <li key={r.date} style={{ display: "flex", justifyContent: "space-between", padding: "2px 4px" }}>
-                  <span>#{puzzleNumber(r.date)}</span>
+                  <span>{formatDailyDate(r.date).replace(/, \d{4}$/, "")}</span>
                   <span>{r.time}s</span>
                 </li>
               ))}
