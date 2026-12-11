@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react"
 import { EMOJIS, randomEmoji, sillyName } from "@/lib/guest"
 import type { SweeperUser } from "@/hooks/useSweeperUser"
+import { GOOGLE_CLIENT_ID } from "@/lib/googleIdentity"
+import { GoogleSignInButton } from "./GoogleSignInButton"
 import { winButton, closeOnBackdrop } from "./styles"
 
 type Props = {
@@ -12,11 +14,12 @@ type Props = {
   isAuthenticated: boolean
   accountsEnabled: boolean
   onGoogle: () => Promise<void>
+  onGoogleIdToken: (idToken: string, nonce: string) => Promise<void>
   onSignOut: () => Promise<void>
   onSave: (username: string, emoji: string) => Promise<void>
 }
 
-export function AuthModal({ open, onClose, user, isAuthenticated, accountsEnabled, onGoogle, onSignOut, onSave }: Props) {
+export function AuthModal({ open, onClose, user, isAuthenticated, accountsEnabled, onGoogle, onGoogleIdToken, onSignOut, onSave }: Props) {
   const ref = useRef<HTMLDialogElement>(null)
   const [name, setName] = useState("")
   const [emoji, setEmoji] = useState("")
@@ -96,9 +99,22 @@ export function AuthModal({ open, onClose, user, isAuthenticated, accountsEnable
             </button>
           ) : (
             <>
-              <button type="button" style={winButton} disabled={busy} onClick={google}>
-                {busy ? "Redirecting…" : "Sign in with Google to collect coins"}
-              </button>
+              {GOOGLE_CLIENT_ID ? (
+                open && (
+                  <GoogleSignInButton
+                    onCredential={async (token, nonce) => {
+                      setError("")
+                      await onGoogleIdToken(token, nonce)
+                      onClose()
+                    }}
+                    onError={setError}
+                  />
+                )
+              ) : (
+                <button type="button" style={winButton} disabled={busy} onClick={google}>
+                  {busy ? "Redirecting…" : "Sign in with Google to collect coins"}
+                </button>
+              )}
               <small>Guests can play and share challenges. Sign in to keep coins.</small>
             </>
           ))}

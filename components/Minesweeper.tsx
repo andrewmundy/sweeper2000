@@ -322,6 +322,7 @@ export default function Minesweeper({ boardSeed, minePositions, challengeTime, d
         isAuthenticated={account.isAuthenticated}
         accountsEnabled={account.accountsEnabled}
         onGoogle={account.signInWithGoogle}
+        onGoogleIdToken={account.signInWithGoogleIdToken}
         onSignOut={account.signOut}
         onSave={account.updateProfile}
       />

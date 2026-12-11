@@ -97,6 +97,16 @@ export function useSweeperUser() {
     if (error) throw error
   }, [sb])
 
+  // Google's own button hands us an ID token; Supabase verifies it (and the nonce) directly.
+  const signInWithGoogleIdToken = useCallback(
+    async (token: string, nonce: string) => {
+      if (!sb) return
+      const { error } = await sb.auth.signInWithIdToken({ provider: "google", token, nonce })
+      if (error) throw error
+    },
+    [sb],
+  )
+
   const signOut = useCallback(async () => {
     await sb?.auth.signOut()
     await refresh() // v1 called an out-of-scope function here and crashed
@@ -168,6 +178,7 @@ export function useSweeperUser() {
     isAuthenticated,
     accountsEnabled: Boolean(sb),
     signInWithGoogle,
+    signInWithGoogleIdToken,
     signOut,
     updateProfile,
     recordWin,
