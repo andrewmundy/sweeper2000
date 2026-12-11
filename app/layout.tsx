@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next"
 import { Roboto_Mono } from "next/font/google"
 import Link from "next/link"
 import "./globals.css"
+import { DisplayProperties } from "@/components/DisplayProperties"
+import { preloadScript } from "@/lib/desktop"
 
 const mono = Roboto_Mono({ subsets: ["latin"], weight: ["400", "700"], variable: "--font-mono" })
 
@@ -23,8 +25,13 @@ export const viewport: Viewport = { themeColor: "#008080", width: "device-width"
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={mono.variable}>
+    <html lang="en" className={mono.variable} suppressHydrationWarning>
+      <head>
+        {/* Apply the saved desktop background before first paint. */}
+        <script dangerouslySetInnerHTML={{ __html: preloadScript }} />
+      </head>
       <body>
+        <DisplayProperties />
         {children}
         <footer className="py-4 text-center text-sm text-white/90">
           <Link href="/terms-of-service" className="mr-4 hover:underline">
