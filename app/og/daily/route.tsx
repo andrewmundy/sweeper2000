@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og"
 import { createBoard } from "@/lib/game"
-import { formatDailyDate, parseShared, puzzleNumber } from "@/lib/daily"
+import { formatDailyDate, parseShared } from "@/lib/daily"
 
 // Link-preview image for a shared daily result: a Win98 Minesweeper window on
 // the teal desktop, with the player's time on the timer.
@@ -56,12 +56,11 @@ function Flag() {
 export function GET(request: Request) {
   const shared = parseShared(Object.fromEntries(new URL(request.url).searchParams))
   const time = shared?.time ?? 0
-  const title = shared ? `Daily #${puzzleNumber(shared.date)}` : "Daily puzzle"
   const cell = 39
 
   return new ImageResponse(
     (
-      <div style={{ display: "flex", width: "100%", height: "100%", backgroundColor: TEAL, alignItems: "center", justifyContent: "center", gap: 64, fontFamily: "monospace" }}>
+      <div style={{ display: "flex", width: "100%", height: "100%", backgroundColor: TEAL, alignItems: "center", justifyContent: "center", gap: 56, fontFamily: "monospace" }}>
         {/* Game window */}
         <div style={{ display: "flex", flexDirection: "column", ...raised, backgroundColor: GRAY, padding: 4 }}>
           <div style={{ display: "flex", backgroundColor: "#000080", color: "#fff", fontSize: 24, fontWeight: 700, padding: "4px 10px" }}>Minesweeper2000</div>
@@ -101,12 +100,10 @@ export function GET(request: Request) {
         </div>
 
         {/* Result */}
-        <div style={{ display: "flex", flexDirection: "column", color: "#fff", textShadow: "3px 3px 0 #004040" }}>
-          <div style={{ fontSize: 44, fontWeight: 700 }}>{title}</div>
-          {shared && <div style={{ fontSize: 30, opacity: 0.9 }}>{formatDailyDate(shared.date)}</div>}
-          <div style={{ fontSize: 150, fontWeight: 700, lineHeight: 1.1, marginTop: 16 }}>{shared ? `${time}s` : "?"}</div>
-          {shared && shared.streak > 1 && <div style={{ fontSize: 32 }}>{`${shared.streak} day streak`}</div>}
-          <div style={{ fontSize: 26, marginTop: 28, opacity: 0.85 }}>minesweeper2000.com</div>
+        <div style={{ display: "flex", flexDirection: "column", color: "#fff", textShadow: "4px 4px 0 #004040" }}>
+          {shared && <div style={{ fontSize: 44 }}>{formatDailyDate(shared.date)}</div>}
+          <div style={{ fontSize: 220, lineHeight: 1, marginTop: 8 }}>{shared ? `${time}s` : "?"}</div>
+          {shared && shared.streak > 1 && <div style={{ fontSize: 60, marginTop: 12 }}>{`${shared.streak} day streak`}</div>}
         </div>
       </div>
     ),
