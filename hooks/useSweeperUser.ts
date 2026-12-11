@@ -60,18 +60,21 @@ function loadGuest(): SweeperUser {
 export function useSweeperUser() {
   const [user, setUser] = useState<SweeperUser | null>(null)
   const [isAuthenticated, setIsAuthenticated] = useState(false)
+  const [ready, setReady] = useState(false)
   const sb = getSupabase()
   const userId = user?.id ?? null
 
   const refresh = useCallback(async () => {
     const session = sb ? (await sb.auth.getSession()).data.session : null
     if (sb && session?.user) {
+      const signedIn = await loadSignedInUser(sb, session.user)
       setIsAuthenticated(true)
-      setUser(await loadSignedInUser(sb, session.user))
+      setUser(signedIn)
     } else {
       setIsAuthenticated(false)
       setUser(loadGuest())
     }
+    setReady(true)
   }, [sb])
 
   useEffect(() => {
@@ -159,6 +162,7 @@ export function useSweeperUser() {
 
   return {
     user,
+    ready,
     loadDailyResults,
     recordDaily,
     isAuthenticated,

@@ -35,6 +35,8 @@ export function saveDailyGame(date: string, state: GameState) {
 }
 
 type Account = {
+  /** False until we know whether the player is signed in (and who they are). */
+  ready: boolean
   isAuthenticated: boolean
   loadDailyResults: () => Promise<DailyResult[]>
   recordDaily: (result: DailyResult, coins: number) => Promise<void>
@@ -48,9 +50,12 @@ type Account = {
 export function useDailyResults(account: Account) {
   const [results, setResults] = useState<DailyResult[]>([])
   const [loaded, setLoaded] = useState(false)
-  const { isAuthenticated, loadDailyResults, recordDaily } = account
+  const { ready, isAuthenticated, loadDailyResults, recordDaily } = account
 
   useEffect(() => {
+    // Wait for sign-in to settle: loading before it would miss the server's history,
+    // so a daily finished on another device would look unplayed here.
+    if (!ready) return
     let cancelled = false
     void (async () => {
       const local = readLocal()
@@ -62,7 +67,7 @@ export function useDailyResults(account: Account) {
     return () => {
       cancelled = true
     }
-  }, [isAuthenticated, loadDailyResults])
+  }, [ready, isAuthenticated, loadDailyResults])
 
   const record = useCallback(
     async (result: DailyResult, coins: number) => {
