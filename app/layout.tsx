@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next"
 import { Roboto_Mono } from "next/font/google"
 import Link from "next/link"
+import { Analytics } from "@vercel/analytics/next"
 import "./globals.css"
 
 const mono = Roboto_Mono({ subsets: ["latin"], weight: ["400", "700"], variable: "--font-mono" })
@@ -34,6 +35,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             Privacy Policy
           </Link>
         </footer>
+        <Analytics />
       </body>
     </html>
   )
