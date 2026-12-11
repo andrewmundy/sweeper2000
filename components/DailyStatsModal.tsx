@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react"
 import {
+  BUCKETS,
+  bucketIndex,
   computeStats,
   dailyDate,
   formatDailyDate,
@@ -61,6 +63,8 @@ export function DailyStatsModal({ open, onClose, date, results, isAuthenticated,
   const today = now === null ? date : dailyDate(now)
   const stats = computeStats(results, today)
   const mine = results.find((r) => r.date === date)
+  const highlight = mine ? bucketIndex(mine.time) : -1
+  const tallest = Math.max(1, ...stats.distribution)
   const rolledOver = today !== date
 
   return (
@@ -90,6 +94,30 @@ export function DailyStatsModal({ open, onClose, date, results, isAuthenticated,
           <Stat value={stats.currentStreak} label="Streak" />
           <Stat value={stats.maxStreak} label="Max" />
           <Stat value={stats.best === null ? "-" : `${stats.best}s`} label="Best" />
+        </div>
+
+        <div aria-label="Time distribution" style={{ display: "grid", gap: 2 }}>
+          {BUCKETS.map((b, i) => {
+            const n = stats.distribution[i]
+            return (
+              <div key={b.label} style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11 }}>
+                <span style={{ width: 44, textAlign: "right" }}>{b.label}</span>
+                <span
+                  style={{
+                    width: `${Math.max(6, (n / tallest) * 100)}%`,
+                    maxWidth: "calc(100% - 50px)",
+                    backgroundColor: i === highlight ? "#008000" : "#808080",
+                    color: "#fff",
+                    textAlign: "right",
+                    padding: "0 4px",
+                    fontWeight: 700,
+                  }}
+                >
+                  {n}
+                </span>
+              </div>
+            )
+          })}
         </div>
 
         {results.length > 1 && (
