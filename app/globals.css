@@ -19,6 +19,9 @@ body {
 
 .cell:focus-visible { outline: 2px dashed #000; outline-offset: -4px; }
 
+/* Tailwind's reset zeroes margins, which pins <dialog> to the top-left corner. */
+dialog[open] { margin: auto; }
+dialog::backdrop { background: rgb(0 0 0 / 0.35); }
 /* Desktop "Display" icon: top-left on wide screens, beside the footer links on phones. */
 .desktop-icon {
   position: fixed; top: 12px; left: 12px; z-index: 10;

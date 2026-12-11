@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react"
 import type { SupabaseClient, User } from "@supabase/supabase-js"
 import { getSupabase } from "@/lib/supabase/client"
 import { randomEmoji, sillyName } from "@/lib/guest"
+import type { DailyResult } from "@/lib/daily"
 
 export type SweeperUser = {
   id: string | null // null for a guest that only lives in this browser
@@ -124,8 +125,42 @@ export function useSweeperUser() {
     [sb, isAuthenticated, userId],
   )
 
+  /** Signed-in players' daily results from the server; [] for guests. */
+  const loadDailyResults = useCallback(async (): Promise<DailyResult[]> => {
+    if (!sb || !isAuthenticated || !userId) return []
+    const { data, error } = await sb
+      .from("sweeper_daily_results")
+      .select("puzzle_date, time, mines_hit")
+      .eq("user_id", userId)
+      .order("puzzle_date", { ascending: false })
+      .limit(1000)
+    if (error) {
+      console.error("Could not load daily results", error)
+      return []
+    }
+    return data.map((r) => ({ date: r.puzzle_date, time: r.time, minesHit: r.mines_hit }))
+  }, [sb, isAuthenticated, userId])
+
+  /** Save a daily finish (first one per day counts) and collect coins. */
+  const recordDaily = useCallback(
+    async (result: DailyResult, coins: number) => {
+      if (!sb || !isAuthenticated || !userId) return
+      const { data, error } = await sb.rpc("record_daily", {
+        p_date: result.date,
+        p_time: result.time,
+        p_mines_hit: result.minesHit,
+        p_coins: coins,
+      })
+      if (error) return console.error("Could not save daily result", error)
+      if (typeof data === "number") setUser((u) => (u ? { ...u, coin_count: data } : u))
+    },
+    [sb, isAuthenticated, userId],
+  )
+
   return {
     user,
+    loadDailyResults,
+    recordDaily,
     isAuthenticated,
     accountsEnabled: Boolean(sb),
     signInWithGoogle,

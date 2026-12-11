@@ -15,6 +15,7 @@ import {
   randomMinePositions,
   reveal,
   toggleFlag,
+  solvedState,
 } from "./game"
 
 // The link Andrew shared.
@@ -158,5 +159,14 @@ describe("moves", () => {
     let s = fresh()
     for (const p of MINES_AT.slice(0, 2)) s = reveal(s, ...at(p), 0).state
     expect(coinsForWin(s)).toBe(10 + 8 - 6)
+  })
+})
+
+describe("solvedState", () => {
+  it("shows hit mines as exploded so the mine counter reads zero", () => {
+    const s = solvedState(MINES_AT, 75, 4)
+    expect(s.status).toBe("won")
+    expect(minesLeft(s)).toBe(0)
+    expect(s.board.flat().filter((c) => c.exploded)).toHaveLength(4)
   })
 })
