@@ -5,6 +5,7 @@
 // function record_daily() uses the same zone; change both together.
 
 import { COLS, MINES, ROWS, encodeSeed } from "./game"
+import { DEFAULT_DESKTOP, WALLPAPERS, type DesktopSettings } from "./desktop"
 
 export const DAILY_TIME_ZONE = "America/Los_Angeles"
 /** Daily #1. Numbers count up one per day from here. */
@@ -165,13 +166,24 @@ export function mergeResults(primary: DailyResult[], secondary: DailyResult[]): 
 }
 
 /** Shared result: just a link. The preview image (og:image) shows the time. */
-export function shareUrl(origin: string, result: DailyResult, streak: number): string {
-  const q = new URLSearchParams({ d: result.date, t: String(result.time) })
-  if (streak > 1) q.set("s", String(streak))
-  return `${origin}/?${q}`
+export function shareUrl(origin: string, result: DailyResult, streak: number, desktop: DesktopSettings = DEFAULT_DESKTOP): string {
+  return `${origin}/?${sharedQuery({ ...result, streak, desktop })}`
 }
 
-export type SharedResult = DailyResult & { streak: number }
+/**
+ * Query string for a shared result. The sharer's desktop background rides along
+ * (bg, wp) so the preview image matches their screen; it only styles the image,
+ * never the page the recipient opens.
+ */
+export function sharedQuery(r: SharedResult): URLSearchParams {
+  const q = new URLSearchParams({ d: r.date, t: String(r.time) })
+  if (r.streak > 1) q.set("s", String(r.streak))
+  if (r.desktop.color.toLowerCase() !== DEFAULT_DESKTOP.color) q.set("bg", r.desktop.color.slice(1).toLowerCase())
+  if (r.desktop.wallpaper !== DEFAULT_DESKTOP.wallpaper) q.set("wp", r.desktop.wallpaper)
+  return q
+}
+
+export type SharedResult = DailyResult & { streak: number; desktop: DesktopSettings }
 
 /** Read a shared result from a link's query string; null if anything is off. */
 export function parseShared(params: Record<string, string | string[] | undefined>): SharedResult | null {
@@ -183,5 +195,11 @@ export function parseShared(params: Record<string, string | string[] | undefined
   const date = one("d")
   const time = int("t", 999)
   if (!isDailyDate(date) || puzzleNumber(date) < 1 || time === null) return null
-  return { date, time, minesHit: int("m", 10) ?? 0, streak: int("s", 9999) ?? 0 }
+  const bg = one("bg")
+  const wp = one("wp")
+  const desktop = {
+    color: /^[0-9a-f]{6}$/i.test(bg) ? `#${bg.toLowerCase()}` : DEFAULT_DESKTOP.color,
+    wallpaper: WALLPAPERS.some((w) => w.id === wp) ? wp : DEFAULT_DESKTOP.wallpaper,
+  }
+  return { date, time, minesHit: int("m", 10) ?? 0, streak: int("s", 9999) ?? 0, desktop }
 }

@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react"
+import type { CSSProperties, MouseEvent as ReactMouseEvent } from "react"
 
 export const raised: CSSProperties = {
   backgroundColor: "#c0c0c0",
@@ -25,3 +25,12 @@ export const winButton: CSSProperties = {
 }
 
 export const NUMBER_COLORS = ["", "#0000ff", "#008000", "#ff0000", "#000080", "#800000", "#008080", "#000000", "#808080"]
+
+/** Close a native <dialog> when the click lands on its backdrop (outside the box). */
+export function closeOnBackdrop(e: ReactMouseEvent<HTMLDialogElement>) {
+  const d = e.currentTarget
+  if (e.target !== d) return
+  const r = d.getBoundingClientRect()
+  const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom
+  if (!inside) d.close()
+}

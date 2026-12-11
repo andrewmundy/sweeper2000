@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react"
 import { EMOJIS, randomEmoji, sillyName } from "@/lib/guest"
 import type { SweeperUser } from "@/hooks/useSweeperUser"
-import { winButton } from "./styles"
+import { winButton, closeOnBackdrop } from "./styles"
 
 type Props = {
   open: boolean
@@ -49,6 +49,7 @@ export function AuthModal({ open, onClose, user, isAuthenticated, accountsEnable
     <dialog
       ref={ref}
       onClose={onClose}
+        onClick={closeOnBackdrop}
       aria-labelledby="profile-title"
       style={{ padding: 2, border: "3px outset #fff", backgroundColor: "#c0c0c0", width: "min(320px, 90vw)" }}
     >

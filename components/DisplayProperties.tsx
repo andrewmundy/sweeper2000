@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react"
 import { COLORS, DEFAULT_DESKTOP, DESKTOP_KEY, WALLPAPERS, applyDesktop, cssFor, readDesktop, type DesktopSettings } from "@/lib/desktop"
-import { raised, sunken, winButton } from "./styles"
+import { raised, sunken, winButton, closeOnBackdrop } from "./styles"
 
 const MonitorIcon = ({ size = 32 }: { size?: number }) => (
   <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden shapeRendering="crispEdges">
@@ -92,6 +92,7 @@ export function DisplayProperties() {
       <dialog
         ref={ref}
         onClose={() => setOpen(false)}
+        onClick={closeOnBackdrop}
         aria-labelledby="display-title"
         style={{ margin: "auto", padding: 2, border: "3px outset #fff", backgroundColor: "#c0c0c0", width: "min(380px, 94vw)", fontSize: 13 }}
       >

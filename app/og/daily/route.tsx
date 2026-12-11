@@ -1,11 +1,11 @@
 import { ImageResponse } from "next/og"
 import { createBoard } from "@/lib/game"
 import { formatDailyDate, parseShared } from "@/lib/daily"
+import { DEFAULT_DESKTOP, cssFor } from "@/lib/desktop"
 
 // Link-preview image for a shared daily result: a Win98 Minesweeper window on
 // the teal desktop, with the player's time on the timer.
 
-const TEAL = "#008080"
 const GRAY = "#c0c0c0"
 const NUMBER = ["", "#0000ff", "#008000", "#ff0000", "#000080", "#800000", "#008080", "#000000", "#808080"]
 
@@ -57,10 +57,13 @@ export function GET(request: Request) {
   const shared = parseShared(Object.fromEntries(new URL(request.url).searchParams))
   const time = shared?.time ?? 0
   const cell = 39
+  // The sharer's desktop background (preview only).
+  const desk = cssFor(shared?.desktop ?? DEFAULT_DESKTOP)
+  const background = { backgroundColor: desk.backgroundColor, ...(desk.backgroundImage !== "none" && { backgroundImage: desk.backgroundImage.replaceAll("transparent", "rgba(255,255,255,0)"), backgroundSize: desk.backgroundSize, backgroundRepeat: "repeat" }) }
 
   return new ImageResponse(
     (
-      <div style={{ display: "flex", width: "100%", height: "100%", backgroundColor: TEAL, alignItems: "center", justifyContent: "center", gap: 56, fontFamily: "monospace" }}>
+      <div style={{ display: "flex", width: "100%", height: "100%", ...background, alignItems: "center", justifyContent: "center", gap: 56, fontFamily: "monospace" }}>
         {/* Game window */}
         <div style={{ display: "flex", flexDirection: "column", ...raised, backgroundColor: GRAY, padding: 4 }}>
           <div style={{ display: "flex", backgroundColor: "#000080", color: "#fff", fontSize: 24, fontWeight: 700, padding: "4px 10px" }}>Minesweeper2000</div>
@@ -100,7 +103,7 @@ export function GET(request: Request) {
         </div>
 
         {/* Result */}
-        <div style={{ display: "flex", flexDirection: "column", color: "#fff", textShadow: "4px 4px 0 #004040" }}>
+        <div style={{ display: "flex", flexDirection: "column", color: "#fff", textShadow: "4px 4px 0 rgba(0,0,0,.45)" }}>
           {shared && <div style={{ fontSize: 44 }}>{formatDailyDate(shared.date)}</div>}
           <div style={{ fontSize: 220, lineHeight: 1, marginTop: 8 }}>{shared ? `${time}s` : "?"}</div>
           {shared && shared.streak > 1 && <div style={{ fontSize: 60, marginTop: 12 }}>{`${shared.streak} day streak`}</div>}
