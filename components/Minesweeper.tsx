@@ -171,14 +171,6 @@ export default function Minesweeper({ boardSeed, minePositions, challengeTime, d
   return (
     <main style={{ display: "flex", justifyContent: "center", padding: "40px 12px 0" }}>
       <div style={{ width: "100%", maxWidth: 500, position: "relative" }}>
-        <nav aria-label="Game mode" style={{ display: "flex", gap: 2 }}>
-          <Link href="/" aria-current={daily ? "page" : undefined} style={tab(Boolean(daily))}>
-            📅 Daily
-          </Link>
-          <Link href="/play" aria-current={daily ? undefined : "page"} style={tab(!daily)}>
-            🎲 Free play
-          </Link>
-        </nav>
         <div ref={boardRef} style={{ ...raised, borderWidth: 3, padding: 12 }}>
           {/* Player bar */}
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "0 0 8px", marginBottom: 8, borderBottom: "2px solid #808080" }}>
@@ -203,13 +195,6 @@ export default function Minesweeper({ boardSeed, minePositions, challengeTime, d
               </button>
             </div>
           </div>
-
-          {daily && (
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 8 }}>
-              <b style={{ fontSize: 18 }}>Daily #{puzzleNumber(daily)}</b>
-              <span style={{ fontSize: 13 }}>{formatDailyDate(daily)}</span>
-            </div>
-          )}
 
           {/* Counters */}
           <div style={{ ...sunken, padding: 6, marginBottom: 8, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
@@ -239,23 +224,31 @@ export default function Minesweeper({ boardSeed, minePositions, challengeTime, d
 
           <GameBoard board={game.board} won={won} onReveal={onReveal} onFlag={onFlag} />
 
-          <div style={{ marginTop: 10, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-            {daily && won ? (
-              <button type="button" onClick={shareDaily} style={{ ...winButton, backgroundColor: "#4CAF50", color: "#fff", fontWeight: 700 }}>
-                Share result
-              </button>
-            ) : daily ? (
-              <div style={{ ...sunken, padding: "6px 12px", fontSize: 13 }}>Same board for everyone today</div>
+          <div style={{ marginTop: 10, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+            <nav aria-label="Game mode" style={{ display: "flex" }}>
+              <Link href="/" aria-current={daily ? "page" : undefined} style={tab(Boolean(daily))}>
+                📅 Daily
+              </Link>
+              <Link href="/play" aria-current={daily ? undefined : "page"} style={tab(!daily)}>
+                🎲 Free play
+              </Link>
+            </nav>
+            {daily ? (
+              <span title={formatDailyDate(daily)} style={{ fontSize: 14, whiteSpace: "nowrap" }}>
+                <b>#{puzzleNumber(daily)}</b> · {formatDailyDate(daily).replace(/, \d{4}$/, "")}
+              </span>
             ) : challengeTime !== null && !won ? (
-              <div style={{ ...sunken, padding: "6px 12px", fontSize: 14 }}>Try to beat {challengeTime} seconds</div>
+              <div style={{ ...sunken, padding: "6px 12px", fontSize: 14 }}>Beat {challengeTime}s</div>
             ) : (
               <button type="button" onClick={share} style={winButton}>
-                {won ? `Challenge a friend to beat ${time}s` : "Challenge a Friend"}
+                {won ? `Challenge ${time}s` : "Challenge"}
               </button>
             )}
-            <span aria-live="polite" style={{ color: "#006400", fontWeight: "bold", fontSize: 13 }}>
-              {toast}
-            </span>
+            {toast && (
+              <span aria-live="polite" style={{ color: "#006400", fontWeight: "bold", fontSize: 13, flexBasis: "100%", textAlign: "center" }}>
+                {toast}
+              </span>
+            )}
           </div>
         </div>
 
@@ -289,9 +282,14 @@ export default function Minesweeper({ boardSeed, minePositions, challengeTime, d
                   : `You didn't beat ${challengeTime}s this time.`}
             </span>
             {daily ? (
+              <>
+              <button type="button" onClick={shareDaily} style={{ ...winButton, padding: "3px 10px", fontSize: 13, fontWeight: 700 }}>
+                Share
+              </button>
               <button type="button" onClick={() => setShowStats(true)} aria-label="Show daily stats" style={{ background: "none", border: "none", cursor: "pointer", color: "#fff", display: "flex" }}>
                 <BarChart3 size={20} />
               </button>
+              </>
             ) : (
               <button type="button" onClick={newGame} aria-label="Start new game" style={{ background: "none", border: "none", cursor: "pointer", color: "#fff", display: "flex" }}>
                 <RefreshCw size={20} />
@@ -331,14 +329,15 @@ export default function Minesweeper({ boardSeed, minePositions, challengeTime, d
   )
 }
 
+/** Win98 toggle buttons: the current mode looks pressed in. */
 const tab = (active: boolean): CSSProperties => ({
-  ...(active ? raised : sunken),
-  borderBottomWidth: active ? 0 : 2,
-  padding: "6px 14px",
-  fontSize: 14,
+  ...(active ? sunken : raised),
+  boxShadow: active ? "inset 1px 1px #0a0a0a" : "inset -1px -1px #0a0a0a, inset 1px 1px #fff",
+  backgroundColor: active ? "#d8d8d8" : "#c0c0c0",
+  padding: "6px 10px",
+  fontSize: 13,
   color: "#000",
   textDecoration: "none",
   fontWeight: active ? 700 : 400,
-  position: "relative",
-  top: active ? 1 : 3,
+  whiteSpace: "nowrap",
 })
