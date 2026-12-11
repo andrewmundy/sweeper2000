@@ -12,3 +12,7 @@ body {
 @keyframes flagDrop { from { transform: scale(4); opacity: 0.5; } to { transform: scale(1); opacity: 1; } }
 
 .cell:focus-visible { outline: 2px dashed #000; outline-offset: -4px; }
+
+/* Tailwind's reset zeroes margins, which pins <dialog> to the top-left corner. */
+dialog[open] { margin: auto; }
+dialog::backdrop { background: rgb(0 0 0 / 0.35); }

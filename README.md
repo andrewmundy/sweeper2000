@@ -16,6 +16,7 @@ Without Supabase keys the game works fully offline as a guest; accounts and coin
 
 ## How it works
 
+- `/` is the **daily puzzle**: one board per day, the same for everyone, rolling over at midnight US Pacific (`lib/daily.ts`). Results, streaks and time history are kept in the browser, and in `sweeper_daily_results` for signed-in players (written only by the `record_daily()` RPC). Free play lives at `/play`.
 - `lib/game.ts` is the whole rules engine: pure functions, no React, unit-tested in `lib/game.test.ts`.
 - URLs encode the board: `/<rows><cols><mines><two chars per mine>[T<seconds>]`, all base62. Example: `/99A030C0D0G0K0S0W0Z0r12`. A `T…` suffix is a challenge time. Links from v1 still work.
 - `components/Minesweeper.tsx` holds game state; moves return a new state plus events (sound, win), and side effects run once per move.

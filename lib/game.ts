@@ -275,3 +275,13 @@ export function toggleFlag(state: GameState, row: number, col: number): MoveResu
   board[row][col].isFlagged = !cell.isFlagged
   return { state: { ...state, board }, events: [board[row][col].isFlagged ? "flag" : "unflag"] }
 }
+
+/** A finished board, for showing a result that was played elsewhere (e.g. on another device). */
+export function solvedState(minePositions: number[], time: number, minesHit: number): GameState {
+  const board = createBoard(minePositions)
+  for (const row of board) for (const cell of row) {
+      if (cell.isMine) cell.isFlagged = true
+      else cell.isRevealed = true
+    }
+  return { board, status: "won", startedAt: 0, penaltySeconds: minesHit * MINE_PENALTY, minesHit, finalTime: time }
+}
