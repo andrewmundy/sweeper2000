@@ -279,9 +279,14 @@ export function toggleFlag(state: GameState, row: number, col: number): MoveResu
 /** A finished board, for showing a result that was played elsewhere (e.g. on another device). */
 export function solvedState(minePositions: number[], time: number, minesHit: number): GameState {
   const board = createBoard(minePositions)
-  for (const row of board) for (const cell of row) {
-      if (cell.isMine) cell.isFlagged = true
-      else cell.isRevealed = true
+  let hits = minesHit // show the mines that were hit as exploded, flag the rest
+  for (const row of board)
+    for (const cell of row) {
+      if (!cell.isMine) cell.isRevealed = true
+      else if (hits > 0) {
+        hits--
+        cell.isRevealed = cell.exploded = true
+      } else cell.isFlagged = true
     }
   return { board, status: "won", startedAt: 0, penaltySeconds: minesHit * MINE_PENALTY, minesHit, finalTime: time }
 }
